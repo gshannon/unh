@@ -20,7 +20,7 @@ def send_file(file_path) -> None:
         logger.info("Skipping ftp, not target defined")
         return
 
-    with FTP(target_ip) as ftp:
+    with FTP(target_ip, timeout=30) as ftp:
         ftp.login(target_user, target_password)
 
         logger.debug(f"Sending {file_path}...")

@@ -89,3 +89,6 @@ if __name__ == "__main__":
     except util.AppError as e:
         logger.error(e)
         sys.exit(1)
+    except Exception:
+        logger.exception("Oops")
+        sys.exit(1)
