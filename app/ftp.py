@@ -5,6 +5,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from app import util
+
 load_dotenv()
 
 logger = logging.getLogger(__name__)
@@ -20,10 +22,13 @@ def send_file(file_path) -> None:
         logger.info("Skipping ftp, not target defined")
         return
 
-    with FTP(target_ip, timeout=30) as ftp:
-        ftp.login(target_user, target_password)
+    try:
+        with FTP(target_ip, timeout=30) as ftp:
+            ftp.login(target_user, target_password)
 
-        logger.debug(f"Sending {file_path}...")
-        with open(file_path, "rb") as local_file:
-            filename = Path(file_path).name
-            ftp.storbinary(f"STOR {filename}", local_file)
+            logger.debug(f"Sending {file_path}...")
+            with open(file_path, "rb") as local_file:
+                filename = Path(file_path).name
+                ftp.storbinary(f"STOR {filename}", local_file)
+    except Exception as e:
+        raise util.AppError(f"During ftp: {type(e).__name__}: {e}")
